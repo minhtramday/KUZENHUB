@@ -3679,7 +3679,7 @@ if not self._searching then TabDisplay.Text = target.Title end
 	----------------------------------------------------------------
 	-- Nut toggle an/hien UI
 	----------------------------------------------------------------
-	local TOGGLE_IMAGE = cfg.ToggleImage or "rbxassetid://77671524243147"
+	local TOGGLE_IMAGE = cfg.ToggleImage or "rbxassetid://126084530813184"
 	local TOGGLE_SIZE = cfg.ToggleSize or 50
 	local SHOWN_RATIO = 0.95
 	local HIDDEN_RATIO = 0.75
