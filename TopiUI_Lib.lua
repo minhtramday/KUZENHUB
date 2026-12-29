@@ -8,8 +8,8 @@ local Library = {
 	Options = {},
 	Unloaded = false,
 	UseFluentFont = true,
-	FontId = "rbxassetid://12187365364",
-	NoiseId = "rbxassetid://9968344227",
+	FontId = "rbxassetid://126084530813184",
+	NoiseId = "rbxassetid://126084530813184",
 	FlowDuration = 0.4,
 	GlassDistance = 0.001, -- khoang cach tam kinh toi camera (blur that)
 	TierId = 3, AnimOff = false, AnimScale = 1, FX = true, BlurOn = true,
