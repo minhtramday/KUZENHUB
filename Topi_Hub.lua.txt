@@ -943,7 +943,7 @@ getgenv().ExploitReq = (syn and syn.request)
 getgenv().request = getgenv().request or getgenv().ExploitReq
 task.spawn(function()
 	pcall(function()
-		local DISCORD_LINK = "https://discord.gg/XTBcrRA5ae"
+		local DISCORD_LINK = "https://discord.gg/YmrYuvKDj"
 		local AUTO_REMOVE_AFTER = 15
 		local TweenService = game:GetService("TweenService")
 		local parent = (gethui and gethui()) or game:GetService("CoreGui")
@@ -952,7 +952,7 @@ task.spawn(function()
 			old:Destroy()
 		end
 		local gui = Instance.new("ScreenGui")
-		gui.Name = "TopiDiscordCard"
+		gui.Name = "KuzenDiscordCard"
 		gui.ResetOnSpawn = false
 		gui.IgnoreGuiInset = true
 		gui.DisplayOrder = 999
@@ -1008,7 +1008,7 @@ task.spawn(function()
 		msg.TextYAlignment = Enum.TextYAlignment.Top
 		msg.TextColor3 = Color3.fromRGB(200, 204, 214)
 		msg.Text = "Script lỗi hoặc cần cập nhật? Vào server Discord.\n"
-			.. "Đây là Server của TopiHub."
+			.. "Đây là Server của Kuzenhub."
 		msg.Parent = card
 		local btn = Instance.new("TextButton")
 		btn.LayoutOrder = 3
@@ -1125,7 +1125,7 @@ function BF_LoadUILibrary()
 			local lib = build(body)
 			if lib then
 				pcall(function()
-					if not isfolder("TopiHub") then
+					if not isfolder("TopiHup") then
 						makefolder("TopiHub")
 					end
 					writefile(CACHE, body)
