@@ -1,4 +1,4 @@
--- TopiUI Example
+-- KUZENHUB Example
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/TopiUI_Lib.lua"))()
 
 ----------------------------------------------------------------------
@@ -10,8 +10,9 @@ local Lighting = game:GetService("Lighting")
 local LP = Players.LocalPlayer
 
 local Window = Library:CreateWindow({
-	Title = "TopiUI",
-	SubTitle = "Demo",
+	Title = "KUZENHUB",
+	SubTitle = "Main Menu",
+    ToggleImage = "rbxassetid://126084530813184", -- bo comment va dien ID logo neu muon doi qua CreateWindow
 	Size = UDim2.fromOffset(500, 400),
 	TabWidth = 160,
 	Transparency = 0.5,
@@ -30,7 +31,7 @@ local Main = Window:AddTab({ Title = "Main" })
 
 Main:AddParagraph({
 	Title = "Chào mừng",
-	Content = "Đây là UI demo. Bấm logo hoặc LeftControl để ẩn/hiện.",
+	Content = "Đây là UI của KUZENHUB. Bấm logo hoặc LeftControl để ẩn/hiện.",
 })
 
 local Move = Main:AddSection("Di chuyển")
@@ -117,7 +118,7 @@ Act:AddButton({
 	Title = "Gửi thông báo thử",
 	Callback = function()
 		Library:Notify({
-			Title = "Xin chào",
+			Title = "KUZENHUB",
 			Content = "Đây là thông báo thử nghiệm.",
 			SubContent = "Tự đóng sau 4 giây",
 			Duration = 4,
@@ -175,7 +176,7 @@ Inputs:AddInput("NameInput", {
 	Default = "",
 	Placeholder = "Nhập tên...",
 	Finished = true,
-	Callback = function(v) print("[TopiUI] Input:", v) end,
+	Callback = function(v) print("[KUZENHUB] Input:", v) end,
 })
 
 Inputs:AddInput("NumInput", {
@@ -183,14 +184,14 @@ Inputs:AddInput("NumInput", {
 	Placeholder = "123",
 	Numeric = true,
 	Finished = true,
-	Callback = function(v) print("[TopiUI] Number:", v) end,
+	Callback = function(v) print("[KUZENHUB] Number:", v) end,
 })
 
 Inputs:AddDropdown("SingleDrop", {
 	Title = "Chọn một",
 	Values = { "Táo", "Cam", "Xoài", "Nho", "Dưa hấu", "Chuối", "Ổi" },
 	Default = 1,
-	Callback = function(v) print("[TopiUI] Dropdown:", v) end,
+	Callback = function(v) print("[KUZENHUB] Dropdown:", v) end,
 })
 
 Inputs:AddDropdown("MultiDrop", {
@@ -201,7 +202,7 @@ Inputs:AddDropdown("MultiDrop", {
 	Callback = function(v)
 		local out = {}
 		for k, on in pairs(v) do if on then table.insert(out, k) end end
-		print("[TopiUI] Multi:", table.concat(out, ", "))
+		print("[KUZENHUB] Multi:", table.concat(out, ", "))
 	end,
 })
 
@@ -223,18 +224,18 @@ UISec:AddButton({
 	Callback = function() Library:Unload() end,
 })
 
-local CfgSec = Settings:AddSection("Config (Topi)")
+local CfgSec = Settings:AddSection("Config (KUZENHUB)")
 
 CfgSec:AddParagraph({
 	Title = "Tự động lưu",
-	Content = "Mọi thay đổi được lưu vào Topi/<TênBạn>-Topi.json",
+	Content = "Mọi thay đổi được lưu vào KUZENHUB/<TênBạn>-KUZENHUB.json",
 })
 
 CfgSec:AddButton({
 	Title = "Lưu config ngay",
 	Callback = function()
 		local ok = Library:SaveConfig()
-		Library:Notify({ Title = "Topi", Content = ok and "Đã lưu config." or "Không lưu được (executor không hỗ trợ file?).", Duration = 3 })
+		Library:Notify({ Title = "KUZENHUB", Content = ok and "Đã lưu config." or "Không lưu được (executor không hỗ trợ file?).", Duration = 3 })
 	end,
 })
 
@@ -242,7 +243,7 @@ CfgSec:AddButton({
 	Title = "Tải lại config",
 	Callback = function()
 		Library:ApplyConfig()
-		Library:Notify({ Title = "Topi", Content = "Đã tải lại config.", Duration = 3 })
+		Library:Notify({ Title = "KUZENHUB", Content = "Đã tải lại config.", Duration = 3 })
 	end,
 })
 
@@ -250,12 +251,12 @@ CfgSec:AddButton({
 	Title = "Xóa config",
 	Callback = function()
 		Library:DeleteConfig()
-		Library:Notify({ Title = "Topi", Content = "Đã xóa file config.", Duration = 3 })
+		Library:Notify({ Title = "KUZENHUB", Content = "Đã xóa file config.", Duration = 3 })
 	end,
 })
 
 Library:Notify({
-	Title = "TopiUI",
-	Content = "Đã tải xong UI demo.",
+	Title = "KUZENHUB",
+	Content = "Đã tải xong UI.",
 	Duration = 4,
 })
