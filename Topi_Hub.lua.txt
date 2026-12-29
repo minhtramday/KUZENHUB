@@ -309,7 +309,7 @@ do
 	g.__BF_Track = rt.track
 	local STALE = {
 		"BananaCatMainLoop", "__DSAuraRunning", "__SeaEventDSAuraRunning", "__KillAuraRaidRunning",
-		"LoadScript", "LoadScriptJob", "LoadScriptAt", "__BF_LOADED", "__BF_RESULT", "TopiHub", "QuestTrainer",
+		"LoadScript", "LoadScriptJob", "LoadScriptAt", "__BF_LOADED", "__BF_RESULT", "Kuzenhub", "QuestTrainer",
 		"QuestHunterDragon", "QuestDraco", "KilledTerroshark", "DesIdk", "DesIdk2", "DaBringMob", "KillMobRaid",
 		"GoCollectChest", "PathSeaBeast", "PathTerrorshark", "PathSpinBoat", "AimPos", "noclip",
 		"BuddhaRemoteHold", "Sky3Climbing", "FarmingTabActive", "DodgeSkillMobActive", "DodgeAnchor", "DodgeCakePrinceMob", "DodgeTero", "DodgeTeroDown",
@@ -1752,8 +1752,8 @@ local A = (function()
 	function API.CreateNoti(s)
 		s = s or {}
 		local title = s.Title
-		if title == nil or title == "" or title == "TopiHub" then
-			title = "TopiHub"
+		if title == nil or title == "" or title == "Kuzenhub" then
+			title = "Kuzenhub"
 		end
 		pcall(function()
 			Library:Notify({
@@ -2475,7 +2475,7 @@ do
 	local Players = game:GetService("Players")
 	local lp = Players.LocalPlayer
 	local env = getgenv()
-	local UI_KEY = "Show TopiHub Status UI"
+	local UI_KEY = "Show Kuzenhub Status UI"
 	local PURPLE = Color3.fromRGB(150, 90, 255)
 	local BG = Color3.fromRGB(18, 12, 30)
 	local function tr(s)
@@ -2849,14 +2849,14 @@ do
 		l.Parent = frame
 		return l
 	end
-	local titleLabel = makeLabel(tr("TopiHub Status"), PURPLE, 20, 1)
+	local titleLabel = makeLabel(tr("Kuzenhub Status"), PURPLE, 20, 1)
 	local statusLabel = makeLabel("Status : ...", Color3.fromRGB(255, 255, 255), 18, 2)
 	local lastStatus
 	local function refresh()
 		local active = computeActive()
 		local text = (override and tick() < overrideUntil) and tr(override) or autoStatus(active)
 		local st = tr("Status") .. " : " .. text
-		local title = tr("TopiHub Status")
+		local title = tr("Kuzenhub Status")
 		if titleLabel.Text ~= title then
 			titleLabel.Text = title
 		end
@@ -2873,9 +2873,9 @@ do
 			task.wait(0.3)
 		end
 	end)
-	local SectionStatusUI = PageStatusAndServer.CreateSection("TopiHub Status UI")
+	local SectionStatusUI = PageStatusAndServer.CreateSection("Kuzenhub Status UI")
 	SectionStatusUI.CreateToggle({
-		Title = "Show TopiHub Status UI",
+		Title = "Show Kuzenhub Status UI",
 		Desc = "Show what the script is doing at the top of the screen",
 		Default = Settings[UI_KEY] == true,
 	}, function(v)
@@ -3909,14 +3909,14 @@ function HopServer(R, stop)
 	end
 	local K = R or (Settings["Time Hop Server"] or 5)
 	require(game:GetService("ReplicatedStorage").Notification)
-		.new("<Color=Red>TopiHub : Wait " .. K .. "s [Hop Server]<Color=/>")
+		.new("<Color=Red>Kuzenhun : Wait " .. K .. "s [Hop Server]<Color=/>")
 		:Display()
 	while wait(K) do
 		if shouldStop() then
 			return
 		end
 		require(game:GetService("ReplicatedStorage").Notification)
-			.new("<Color=Red>TopiHub : Hop Server<Color=/>")
+			.new("<Color=Red>Kuzenhub : Hop Server<Color=/>")
 			:Display()
 		m()
 	end
