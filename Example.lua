@@ -1,6 +1,5 @@
 -- TopiUI Example
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/TopiUI_Lib.lua.txt
-"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/TopiUI_Lib.lua"))()
 
 ----------------------------------------------------------------------
 -- DEMO: tao cua so, tab, toggle, slider, input, dropdown, button
