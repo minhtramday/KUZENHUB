@@ -1,9 +1,9 @@
---// Cấu hình (thay bằng link thật của bạn)
+--// Cấu hình KUZENHUB
 local CONFIG = {
 	Title = "KUZENHUB | KEY SYSTEM",
-	GetKeyURL = "https://your-getkey-website.com", -- Link web lấy key 12h
-	DiscordURL = "https://discord.gg/your-invite", -- Link Discord hỗ trợ
-	VerifyEndpoint = "https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/verify-key", -- Edge Function xác thực
+	GetKeyURL = "https://kuzen-hub.vercel.app",
+	DiscordURL = "https://discord.gg/YmrYuvKDj",
+	VerifyEndpoint = "https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/verify-key",
 	FallbackScriptURL = "https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/run/random.lua",
 }
 
@@ -11,6 +11,7 @@ local CONFIG = {
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
 
 local LocalPlayer = Players.LocalPlayer
@@ -78,48 +79,113 @@ ScreenGui.Parent = guiParent
 
 local Main = Instance.new("Frame")
 Main.Name = "Main"
-Main.Size = UDim2.new(0, 380, 0, 260)
-Main.Position = UDim2.new(0.5, -190, 0.5, -130)
-Main.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+Main.Size = UDim2.new(0, 390, 0, 268)
+Main.Position = UDim2.new(0.5, -195, 0.5, -134)
+Main.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
 Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
 Main.Active = true
 Main.Draggable = true
 Main.Parent = ScreenGui
 
 local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.CornerRadius = UDim.new(0, 18)
 MainCorner.Parent = Main
 
+-- Viền 7 màu chạy liên tục
 local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(65, 72, 95)
-MainStroke.Thickness = 1.2
+MainStroke.Thickness = 2.2
+MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 MainStroke.Parent = Main
+
+local RainbowGrad = Instance.new("UIGradient")
+RainbowGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 68, 102)),
+	ColorSequenceKeypoint.new(0.16, Color3.fromRGB(255, 166, 54)),
+	ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 232, 72)),
+	ColorSequenceKeypoint.new(0.50, Color3.fromRGB(56, 235, 152)),
+	ColorSequenceKeypoint.new(0.66, Color3.fromRGB(58, 168, 255)),
+	ColorSequenceKeypoint.new(0.83, Color3.fromRGB(158, 92, 255)),
+	ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 68, 102)),
+})
+RainbowGrad.Parent = MainStroke
+
+-- Lớp sao băng lướt qua giao diện
+local MeteorLayer = Instance.new("Frame")
+MeteorLayer.Name = "MeteorLayer"
+MeteorLayer.Size = UDim2.new(1, 0, 1, 0)
+MeteorLayer.BackgroundTransparency = 1
+MeteorLayer.ZIndex = 1
+MeteorLayer.Parent = Main
+
+local function spawnMeteor()
+	if not Main or not Main.Parent then return end
+
+	local streak = Instance.new("Frame")
+	streak.Size = UDim2.new(0, 95, 0, 2.5)
+	local startX = math.random(-80, 260)
+	local startY = math.random(-20, 110)
+	streak.Position = UDim2.new(0, startX, 0, startY)
+	streak.Rotation = 32
+	streak.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	streak.BackgroundTransparency = 0.15
+	streak.BorderSizePixel = 0
+	streak.ZIndex = 1
+	streak.Parent = MeteorLayer
+
+	local streakCorner = Instance.new("UICorner")
+	streakCorner.CornerRadius = UDim.new(1, 0)
+	streakCorner.Parent = streak
+
+	local streakGrad = Instance.new("UIGradient")
+	streakGrad.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0.0, 1.0),
+		NumberSequenceKeypoint.new(0.75, 0.2),
+		NumberSequenceKeypoint.new(1.0, 0.0),
+	})
+	streakGrad.Parent = streak
+
+	local tween = TweenService:Create(
+		streak,
+		TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{
+			Position = UDim2.new(0, startX + 220, 0, startY + 145),
+			BackgroundTransparency = 1,
+		}
+	)
+	tween:Play()
+	tween.Completed:Connect(function()
+		streak:Destroy()
+	end)
+end
 
 -- Thanh tiêu đề
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1, -50, 0, 42)
-TitleLabel.Position = UDim2.new(0, 16, 0, 4)
+TitleLabel.Size = UDim2.new(1, -56, 0, 42)
+TitleLabel.Position = UDim2.new(0, 18, 0, 6)
 TitleLabel.BackgroundTransparency = 1
+TitleLabel.ZIndex = 3
 TitleLabel.Text = CONFIG.Title
-TitleLabel.TextColor3 = Color3.fromRGB(240, 242, 255)
+TitleLabel.TextColor3 = Color3.fromRGB(244, 246, 255)
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 15
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = Main
 
 local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 28, 0, 28)
-CloseBtn.Position = UDim2.new(1, -38, 0, 10)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(35, 38, 48)
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -42, 0, 12)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(32, 36, 48)
+CloseBtn.ZIndex = 3
 CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(220, 220, 230)
+CloseBtn.TextColor3 = Color3.fromRGB(225, 228, 240)
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 12
 CloseBtn.BorderSizePixel = 0
 CloseBtn.Parent = Main
 
 local CloseCorner = Instance.new("UICorner")
-CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.CornerRadius = UDim.new(0, 10)
 CloseCorner.Parent = CloseBtn
 
 CloseBtn.MouseButton1Click:Connect(function()
@@ -128,11 +194,12 @@ end)
 
 -- Ô nhập Key
 local KeyBox = Instance.new("TextBox")
-KeyBox.Size = UDim2.new(1, -32, 0, 40)
-KeyBox.Position = UDim2.new(0, 16, 0, 56)
-KeyBox.BackgroundColor3 = Color3.fromRGB(30, 33, 43)
+KeyBox.Size = UDim2.new(1, -36, 0, 42)
+KeyBox.Position = UDim2.new(0, 18, 0, 58)
+KeyBox.BackgroundColor3 = Color3.fromRGB(27, 30, 42)
+KeyBox.ZIndex = 3
 KeyBox.PlaceholderText = "Nhập key của bạn tại đây..."
-KeyBox.PlaceholderColor3 = Color3.fromRGB(130, 138, 160)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(130, 138, 162)
 KeyBox.Text = ""
 KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 KeyBox.Font = Enum.Font.Gotham
@@ -142,16 +209,17 @@ KeyBox.BorderSizePixel = 0
 KeyBox.Parent = Main
 
 local KeyCorner = Instance.new("UICorner")
-KeyCorner.CornerRadius = UDim.new(0, 8)
+KeyCorner.CornerRadius = UDim.new(0, 12)
 KeyCorner.Parent = KeyBox
 
 -- Nhãn trạng thái
 local StatusLabel = Instance.new("TextLabel")
-StatusLabel.Size = UDim2.new(1, -32, 0, 22)
-StatusLabel.Position = UDim2.new(0, 16, 0, 102)
+StatusLabel.Size = UDim2.new(1, -36, 0, 22)
+StatusLabel.Position = UDim2.new(0, 18, 0, 106)
 StatusLabel.BackgroundTransparency = 1
+StatusLabel.ZIndex = 3
 StatusLabel.Text = "Trạng thái: Chờ nhập key..."
-StatusLabel.TextColor3 = Color3.fromRGB(160, 168, 190)
+StatusLabel.TextColor3 = Color3.fromRGB(165, 172, 196)
 StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 12
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -159,15 +227,16 @@ StatusLabel.Parent = Main
 
 local function setStatus(text, color)
 	StatusLabel.Text = text
-	StatusLabel.TextColor3 = color or Color3.fromRGB(160, 168, 190)
+	StatusLabel.TextColor3 = color or Color3.fromRGB(165, 172, 196)
 end
 
--- Hàm tạo nút
+-- Hàm tạo nút bo góc
 local function makeButton(text, pos, size, bgColor)
 	local btn = Instance.new("TextButton")
 	btn.Size = size
 	btn.Position = pos
 	btn.BackgroundColor3 = bgColor
+	btn.ZIndex = 3
 	btn.Text = text
 	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 	btn.Font = Enum.Font.GothamBold
@@ -177,7 +246,7 @@ local function makeButton(text, pos, size, bgColor)
 	btn.Parent = Main
 
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
+	corner.CornerRadius = UDim.new(0, 12)
 	corner.Parent = btn
 
 	return btn
@@ -186,51 +255,69 @@ end
 -- Hàng 1: Xác minh
 local VerifyBtn = makeButton(
 	"XÁC MINH KEY",
-	UDim2.new(0, 16, 0, 134),
-	UDim2.new(1, -32, 0, 38),
+	UDim2.new(0, 18, 0, 138),
+	UDim2.new(1, -36, 0, 38),
 	Color3.fromRGB(56, 132, 255)
 )
 
 -- Hàng 2: Lấy Key & Discord Hỗ Trợ
 local GetKeyBtn = makeButton(
 	"LẤY KEY (12H)",
-	UDim2.new(0, 16, 0, 184),
-	UDim2.new(0.5, -22, 0, 38),
-	Color3.fromRGB(46, 160, 96)
+	UDim2.new(0, 18, 0, 186),
+	UDim2.new(0.5, -24, 0, 38),
+	Color3.fromRGB(36, 178, 118)
 )
 
 local DiscordBtn = makeButton(
 	"DISCORD HỖ TRỢ",
-	UDim2.new(0.5, 6, 0, 184),
-	UDim2.new(0.5, -22, 0, 38),
-	Color3.fromRGB(88, 101, 242)
+	UDim2.new(0.5, 6, 0, 186),
+	UDim2.new(0.5, -24, 0, 38),
+	Color3.fromRGB(106, 87, 242)
 )
 
 -- Ghi chú nhỏ ở đáy
 local Footer = Instance.new("TextLabel")
-Footer.Size = UDim2.new(1, -32, 0, 20)
-Footer.Position = UDim2.new(0, 16, 1, -28)
+Footer.Size = UDim2.new(1, -36, 0, 20)
+Footer.Position = UDim2.new(0, 18, 1, -28)
 Footer.BackgroundTransparency = 1
+Footer.ZIndex = 3
 Footer.Text = "HWID Lock: 1 Key / 1 Thiết bị"
-Footer.TextColor3 = Color3.fromRGB(115, 122, 145)
+Footer.TextColor3 = Color3.fromRGB(125, 132, 156)
 Footer.Font = Enum.Font.Gotham
 Footer.TextSize = 11
 Footer.Parent = Main
 
+--// Chạy animation viền 7 màu & sao băng liên tục
+local meteorAccum = 0
+local animConn
+animConn = RunService.RenderStepped:Connect(function(dt)
+	if not ScreenGui or not ScreenGui.Parent then
+		if animConn then animConn:Disconnect() end
+		return
+	end
+	RainbowGrad.Rotation = (RainbowGrad.Rotation + dt * 110) % 360
+
+	meteorAccum += dt
+	if meteorAccum >= 1.35 then
+		meteorAccum = 0
+		spawnMeteor()
+	end
+end)
+
 --// Sự kiện nút
 GetKeyBtn.MouseButton1Click:Connect(function()
 	if copyToClipboard(CONFIG.GetKeyURL) then
-		setStatus("Đã copy link lấy key! Dán vào trình duyệt.", Color3.fromRGB(90, 220, 130))
+		setStatus("Đã copy link lấy key! Dán vào trình duyệt.", Color3.fromRGB(90, 225, 140))
 	else
-		setStatus("Không hỗ trợ copy. Link: " .. CONFIG.GetKeyURL, Color3.fromRGB(255, 200, 90))
+		setStatus("Không hỗ trợ copy. Link: " .. CONFIG.GetKeyURL, Color3.fromRGB(255, 205, 95))
 	end
 end)
 
 DiscordBtn.MouseButton1Click:Connect(function()
 	if copyToClipboard(CONFIG.DiscordURL) then
-		setStatus("Đã copy link Discord hỗ trợ!", Color3.fromRGB(130, 150, 255))
+		setStatus("Đã copy link Discord hỗ trợ!", Color3.fromRGB(145, 165, 255))
 	else
-		setStatus("Không hỗ trợ copy. Link: " .. CONFIG.DiscordURL, Color3.fromRGB(255, 200, 90))
+		setStatus("Không hỗ trợ copy. Link: " .. CONFIG.DiscordURL, Color3.fromRGB(255, 205, 95))
 	end
 end)
 
@@ -248,7 +335,7 @@ VerifyBtn.MouseButton1Click:Connect(function()
 	VerifyBtn.Text = "ĐANG KIỂM TRA..."
 	setStatus("Đang kết nối máy chủ xác thực...", Color3.fromRGB(255, 215, 90))
 
-	local ok, body, status = httpPostJson(CONFIG.VerifyEndpoint, {
+	local ok, body = httpPostJson(CONFIG.VerifyEndpoint, {
 		key = key,
 		hwid = getHWID(),
 	})
@@ -275,7 +362,6 @@ VerifyBtn.MouseButton1Click:Connect(function()
 		task.wait(0.6)
 		ScreenGui:Destroy()
 
-		-- Ưu tiên chạy code server trả về (an toàn hơn); nếu server không gửi code thì fallback về URL
 		if type(data.script) == "string" and #data.script > 0 then
 			local fn, err = loadstring(data.script)
 			if fn then
