@@ -1769,7 +1769,7 @@ end)()
 getgenv().KuzenTranslator = (function()
 	local HttpService = game:GetService("HttpService")
 	local CoreGui = game:GetService("CoreGui")
-	local BASE = "https://raw.githubusercontent.com/46ggihut-beep/topi-lang/main/lang/"
+	local BASE = "https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/lang/"
 	local CACHE_DIR = "Kuzenhub/lang"
 	local T = { Enabled = false }
 	local exact, patterns = {}, {}
