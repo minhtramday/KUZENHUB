@@ -3,7 +3,7 @@ local CONFIG = {
 	Title = "KUZENHUB | KEY SYSTEM",
 	GetKeyURL = "https://your-getkey-website.com", -- Link web lấy key 12h
 	DiscordURL = "https://discord.gg/your-invite", -- Link Discord hỗ trợ
-	VerifyEndpoint = "https://YOUR_PROJECT_REF.supabase.co/functions/v1/verify-key", -- Edge Function xác thực
+	VerifyEndpoint = "https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/verify-key", -- Edge Function xác thực
 	FallbackScriptURL = "https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/run/random.lua",
 }
 
