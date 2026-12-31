@@ -138,27 +138,28 @@ Library:LoadConfig()
 -- Theme (Fluent Dark) - giu nguyen mau goc
 ----------------------------------------------------------------------
 local Theme = {
-	Accent = Color3.fromRGB(96, 205, 255),
-	AcrylicBorder = Color3.fromRGB(90, 90, 90),
-	GradientA = Color3.fromRGB(60, 60, 60),
-	GradientB = Color3.fromRGB(40, 40, 40),
-	TitleBarLine = Color3.fromRGB(75, 75, 75),
-	Text = Color3.fromRGB(240, 240, 240),
-	SubText = Color3.fromRGB(170, 170, 170),
-	Element = Color3.fromRGB(120, 120, 120),
-	ElementBorder = Color3.fromRGB(35, 35, 35),
-	InElementBorder = Color3.fromRGB(90, 90, 90),
-	ToggleOff = Color3.fromRGB(175, 175, 175),
-	ToggleOn = Color3.fromRGB(0, 0, 0),
-	ToggleStroke = Color3.fromRGB(167, 167, 167),
-	SliderRail = Color3.fromRGB(120, 120, 120),
-	Input = Color3.fromRGB(160, 160, 160),
-	InputFocused = Color3.fromRGB(10, 10, 10),
-	InputIndicator = Color3.fromRGB(150, 150, 150),
-	DropdownHolder = Color3.fromRGB(45, 45, 45),
-	DropdownBorder = Color3.fromRGB(35, 35, 35),
-	ToggleOnLiquid = Color3.fromRGB(52, 199, 89),   -- bat = xanh
-	ToggleOffLiquid = Color3.fromRGB(228, 228, 234), -- tat = trang
+	-- Galaxy / thien ha: xanh dam + cyan, it trong suot de de doc
+	Accent = Color3.fromRGB(110, 190, 255),
+	AcrylicBorder = Color3.fromRGB(70, 120, 200),
+	GradientA = Color3.fromRGB(28, 40, 78),
+	GradientB = Color3.fromRGB(12, 18, 42),
+	TitleBarLine = Color3.fromRGB(60, 100, 170),
+	Text = Color3.fromRGB(235, 245, 255),
+	SubText = Color3.fromRGB(160, 185, 220),
+	Element = Color3.fromRGB(45, 70, 120),
+	ElementBorder = Color3.fromRGB(30, 50, 95),
+	InElementBorder = Color3.fromRGB(70, 110, 180),
+	ToggleOff = Color3.fromRGB(120, 140, 180),
+	ToggleOn = Color3.fromRGB(10, 20, 45),
+	ToggleStroke = Color3.fromRGB(100, 160, 230),
+	SliderRail = Color3.fromRGB(50, 80, 140),
+	Input = Color3.fromRGB(140, 175, 220),
+	InputFocused = Color3.fromRGB(8, 14, 32),
+	InputIndicator = Color3.fromRGB(90, 150, 230),
+	DropdownHolder = Color3.fromRGB(18, 28, 58),
+	DropdownBorder = Color3.fromRGB(40, 70, 130),
+	ToggleOnLiquid = Color3.fromRGB(70, 170, 255),   -- bat = xanh thien ha
+	ToggleOffLiquid = Color3.fromRGB(40, 55, 95),     -- tat = xanh dam
 }
 
 ----------------------------------------------------------------------
@@ -345,9 +346,9 @@ end
 Library.QualityOverride = nil
 Library.Level = 10
 Library.GlassParams = {
-	[1] = { name = "Low", bgT = 0.40, noiseT = 0.94, rimT = 0.55, sheenT = 0.93, dof = 0, anim = 0.6 },
-	[2] = { name = "Medium", bgT = 0.52, noiseT = 0.92, rimT = 0.35, sheenT = 0.89, dof = 0.8, anim = 0.85 },
-	[3] = { name = "High", bgT = 0.58, noiseT = 0.90, rimT = 0.20, sheenT = 0.85, dof = 1, anim = 1 },
+	[1] = { name = "Low", bgT = 0, noiseT = 1, rimT = 0.35, sheenT = 1, dof = 0, anim = 0.5 },
+	[2] = { name = "Medium", bgT = 0, noiseT = 1, rimT = 0.3, sheenT = 1, dof = 0, anim = 0.6 },
+	[3] = { name = "High", bgT = 0, noiseT = 1, rimT = 0.25, sheenT = 1, dof = 0, anim = 0.7 },
 }
 Library._Appliers = {}
 
@@ -380,7 +381,7 @@ function Library:_ApplyTier()
 	local t = TierOf(self.Level)
 	self.TierId = t
 	self.AnimOff = (t == 0)
-	self.BlurOn = (t >= 2)
+	self.BlurOn = false -- TAT blur 3D glass (rat lag)
 	self.FX = (t >= 2)
 	self.AnimScale = (t >= 1) and self.GlassParams[t].anim or 1
 	for _, fn in ipairs(self._Appliers) do pcall(fn) end
@@ -406,12 +407,11 @@ function Library:SetQualityOverride(n)
 end
 
 local function NotifyColor()
-	if Library.TierId == 0 then return Color3.fromRGB(45, 45, 45) end
-	return Color3.fromRGB(34, 34, 40)
+	if Library.TierId == 0 then return Color3.fromRGB(18, 28, 55) end
+	return Color3.fromRGB(14, 22, 48)
 end
 local function NotifyTransp()
-	if Library.TierId == 0 then return 0.25 end
-	return math.clamp(Library.GlassParams[Library.TierId].bgT - 0.12, 0.25, 0.8)
+	return 0 -- dac, khong trong suot
 end
 
 -- Blur that sau kinh: tam kinh (Part Glass) dat sat camera + DepthOfField (cung cach Fluent Acrylic).
@@ -1017,7 +1017,7 @@ local function Element(parent, title, desc, rightW, icon)
 	local order = NextOrder(parent)
 	local el = Create("Frame", {
 		Parent = parent, Size = UDim2.new(1, 0, 0, 34), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order,
-		BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.87, BorderSizePixel = 0,
+		BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.08, BorderSizePixel = 0,
 	}, { Corner(6), Stroke(Theme.ElementBorder, 1, 0.5) })
 
 	local leftPad = 12
@@ -1058,7 +1058,7 @@ local function HitOverlay(el, onClick, onDown, onUp, onLeave)
 	})
 	Connect(hit.MouseEnter, function() Tween(el, 0.1, { BackgroundTransparency = 0.83 }) end)
 	Connect(hit.MouseLeave, function()
-		Tween(el, 0.1, { BackgroundTransparency = 0.87 })
+		Tween(el, 0.1, { BackgroundTransparency = 0.08 })
 		if onLeave then onLeave() end
 	end)
 	Connect(hit.MouseButton1Down, function()
@@ -1079,7 +1079,7 @@ local function LiquidBox(parent, W, H, text, rightPad, onClick)
 	local white = Color3.new(1, 1, 1)
 	local box = Create("TextButton", {
 		Parent = parent, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -((rightPad or 12) + W / 2), 0.5, 0),
-		Size = UDim2.fromOffset(W, H), BackgroundColor3 = white, BackgroundTransparency = 0.86,
+		Size = UDim2.fromOffset(W, H), BackgroundColor3 = white, BackgroundTransparency = 0.06,
 		Text = text or "", TextSize = 12, FontFace = GetFont(Enum.FontWeight.Medium),
 		TextColor3 = Theme.Text, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 5,
 	}, { Round(), Stroke(white, 1, 0.75) })
@@ -1097,11 +1097,11 @@ local function LiquidBox(parent, W, H, text, rightPad, onClick)
 	function ctl.Down()
 		held = true
 		if Library.AnimOff then
-			box.BackgroundTransparency = 0.7
+			box.BackgroundTransparency = 0.05
 			return
 		end
 		TweenS(bscale, 0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1.16 })
-		Tween(box, 0.2, { BackgroundTransparency = 0.66 })
+		Tween(box, 0.2, { BackgroundTransparency = 0.05 })
 		Tween(bstroke, 0.2, { Transparency = 0.5 })
 		BFX:Set(1)
 	end
@@ -1109,11 +1109,11 @@ local function LiquidBox(parent, W, H, text, rightPad, onClick)
 		if not held then return end
 		held = false
 		if Library.AnimOff then
-			box.BackgroundTransparency = 0.86
+			box.BackgroundTransparency = 0.06
 			return
 		end
 		TweenS(bscale, 0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
-		Tween(box, 0.3, { BackgroundTransparency = 0.86 })
+		Tween(box, 0.3, { BackgroundTransparency = 0.06 })
 		Tween(bstroke, 0.3, { Transparency = 0.75 })
 		BFX:Set(0)
 		if fire then
@@ -1185,7 +1185,7 @@ function Elements:AddButton(cfg)
 	local white = Color3.new(1, 1, 1)
 	local box = Create("TextButton", {
 		Parent = el, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -(12 + BW / 2), 0.5, 0),
-		Size = UDim2.fromOffset(BW, BH), BackgroundColor3 = white, BackgroundTransparency = 0.86,
+		Size = UDim2.fromOffset(BW, BH), BackgroundColor3 = white, BackgroundTransparency = 0.06,
 		Text = cfg.ButtonText or "Click", TextSize = 12, FontFace = GetFont(Enum.FontWeight.Medium),
 		TextColor3 = Theme.Text, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 5,
 	}, { Round(), Stroke(white, 1, 0.75) })
@@ -1202,11 +1202,11 @@ function Elements:AddButton(cfg)
 	local function Down()
 		held = true
 		if Library.AnimOff then
-			box.BackgroundTransparency = 0.7
+			box.BackgroundTransparency = 0.05
 			return
 		end
 		TweenS(bscale, 0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1.16 })
-		Tween(box, 0.2, { BackgroundTransparency = 0.66 })
+		Tween(box, 0.2, { BackgroundTransparency = 0.05 })
 		Tween(bstroke, 0.2, { Transparency = 0.5 })
 		BFX:Set(1)
 	end
@@ -1214,11 +1214,11 @@ function Elements:AddButton(cfg)
 		if not held then return end
 		held = false
 		if Library.AnimOff then
-			box.BackgroundTransparency = 0.86
+			box.BackgroundTransparency = 0.06
 			return
 		end
 		TweenS(bscale, 0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
-		Tween(box, 0.3, { BackgroundTransparency = 0.86 })
+		Tween(box, 0.3, { BackgroundTransparency = 0.06 })
 		Tween(bstroke, 0.3, { Transparency = 0.75 })
 		BFX:Set(0)
 		if fire then
@@ -1968,7 +1968,7 @@ function Elements:AddSliderDropdown(idx, cfg)
 	Relayout()
 	Connect(hit.MouseEnter, function() Tween(el, 0.1, { BackgroundTransparency = 0.83 }) end)
 	Connect(hit.MouseLeave, function()
-		Tween(el, 0.1, { BackgroundTransparency = 0.87 })
+		Tween(el, 0.1, { BackgroundTransparency = 0.08 })
 		headerCtl.Up(false)
 	end)
 	-- nut mui ten nam duoi vung bam cua header -> day su kien bam sang nut de co du animation
@@ -2807,7 +2807,7 @@ local function PlayCredit(gui, logoImage, onDone)
 		})
 		local card = Create("CanvasGroup", {
 			Parent = overlay, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(320, 88), BackgroundColor3 = Color3.fromRGB(30, 30, 38), BackgroundTransparency = 0.12,
+			Size = UDim2.fromOffset(320, 88), BackgroundColor3 = Color3.fromRGB(14, 24, 52), BackgroundTransparency = 0,
 			BorderSizePixel = 0, GroupTransparency = anim and 1 or 0,
 		}, { Corner(20), Stroke(white, 1, 0.65) })
 		local cscale = Create("UIScale", { Parent = card, Scale = anim and 0.7 or 1 })
@@ -2921,7 +2921,7 @@ function Library:CreateWindow(cfg)
 	local Window = { Tabs = {}, TabCount = 0, Selected = nil, Minimized = false, Max = false, _ck = _ck }
 	local BASE_W, BASE_H = 580, 460 -- kich thuoc thiet ke goc cua UI (scale = 1)
 	local tabWidth = cfg.TabWidth or 160
-	local transparency = cfg.Transparency or 0.5
+	local transparency = cfg.Transparency or 0
 	local minimizeKey = cfg.MinimizeKey or Enum.KeyCode.LeftControl
 	local gui = GetGui()
 	local TITLE_H = 50
@@ -2986,37 +2986,19 @@ function Library:CreateWindow(cfg)
 	-- Ap dung kieu dang theo cap do hoa: Off = giao dien goc (khong kinh), Low/Medium/High = liquid glass
 	local rimTween
 	function Window:_ApplyGlass()
-		local t = Library.TierId
 		if rimTween then
 			pcall(function() rimTween:Cancel() end)
 			rimTween = nil
 		end
-		if t == 0 then
-			Bg.BackgroundTransparency = Window._transparency
-			BgGrad.Color = ColorSequence.new(Theme.GradientA, Theme.GradientB)
-			Noise.ImageTransparency = 0.92
-			Sheen.Visible = false
-			RimGrad.Enabled = false
-			MainStroke.Color = Theme.AcrylicBorder
-			MainStroke.Transparency = 0.5
-			MainStroke.Thickness = 1
-		else
-			local p = Library.GlassParams[t]
-			Bg.BackgroundTransparency = math.clamp(p.bgT + (Window._transparency - 0.5), 0.2, 0.92)
-			BgGrad.Color = ColorSequence.new(Color3.fromRGB(74, 76, 90), Color3.fromRGB(26, 26, 32))
-			Noise.ImageTransparency = p.noiseT
-			Sheen.BackgroundTransparency = p.sheenT
-			Sheen.Visible = false -- Da tat bong kinh trang phia tren cua so (theo yeu cau)
-			RimGrad.Enabled = true
-			RimGrad.Rotation = 45
-			MainStroke.Color = Color3.new(1, 1, 1)
-			MainStroke.Transparency = p.rimT * 0.4
-			MainStroke.Thickness = 1.5
-			if t == 3 then -- High: vien kinh anh len cham
-				rimTween = TweenService:Create(RimGrad, TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 405 })
-				rimTween:Play()
-			end
-		end
+		-- nen dac xanh thien ha, khong glass/blur
+		Bg.BackgroundTransparency = 0
+		BgGrad.Color = ColorSequence.new(Theme.GradientA, Theme.GradientB)
+		Noise.ImageTransparency = 1
+		Sheen.Visible = false
+		RimGrad.Enabled = false
+		MainStroke.Color = Theme.Accent
+		MainStroke.Transparency = 0.2
+		MainStroke.Thickness = 1.5
 	end
 	table.insert(Library._Appliers, function() Window:_ApplyGlass() end)
 	Window:_ApplyGlass()
@@ -3151,7 +3133,7 @@ function Library:CreateWindow(cfg)
 	}, { Round(), Stroke(Theme.Text, 1.2, 0.35) })
 	Create("Frame", {
 		Parent = sIcon, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 3.5, 0.5, 3.5),
-		Size = UDim2.fromOffset(5, 1.2), Rotation = 45, BackgroundColor3 = Theme.Text, BackgroundTransparency = 0.35,
+		Size = UDim2.fromOffset(5, 1.2), Rotation = 45, BackgroundColor3 = Theme.Text, BackgroundTransparency = 0.08,
 		BorderSizePixel = 0,
 	})
 	local searchTB = Create("TextBox", {
