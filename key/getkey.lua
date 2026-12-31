@@ -5,6 +5,7 @@ local CONFIG = {
 	DiscordURL = "https://discord.gg/YmrYuvKDj",
 	VerifyEndpoint = "https://zyqhdikygtlrucczfbaz.supabase.co/functions/v1/verify-key",
 	FallbackScriptURL = "https://raw.githubusercontent.com/minhtramday/KUZENHUB/refs/heads/main/run/random.lua",
+	KeyFileName = "KuzenHub_Key.txt",
 }
 
 --// Services
@@ -40,6 +41,36 @@ local function copyToClipboard(text)
 	return false
 end
 
+--// Hàm lưu / đọc / xóa key trên máy (tương thích nhiều executor)
+local function saveKey(key)
+	pcall(function()
+		if writefile then
+			writefile(CONFIG.KeyFileName, key)
+		end
+	end)
+end
+
+local function loadSavedKey()
+	local ok, content = pcall(function()
+		if isfile and readfile and isfile(CONFIG.KeyFileName) then
+			return readfile(CONFIG.KeyFileName)
+		end
+		return ""
+	end)
+	if ok and type(content) == "string" then
+		return content:gsub("^%s+", ""):gsub("%s+$", "")
+	end
+	return ""
+end
+
+local function clearSavedKey()
+	pcall(function()
+		if isfile and delfile and isfile(CONFIG.KeyFileName) then
+			delfile(CONFIG.KeyFileName)
+		end
+	end)
+end
+
 local function httpPostJson(url, bodyTable)
 	local req = (syn and syn.request) or http_request or request or (fluxus and fluxus.request)
 	if req then
@@ -59,6 +90,45 @@ local function httpPostJson(url, bodyTable)
 		return false, tostring(res), 0
 	end
 	return false, "Executor không hỗ trợ HTTP request.", 0
+end
+
+local function runHubScript(data)
+	if type(data) == "table" and type(data.script) == "string" and #data.script > 0 then
+		local fn, err = loadstring(data.script)
+		if fn then
+			fn()
+		else
+			warn("Lỗi biên dịch script:", err)
+		end
+	else
+		loadstring(game:HttpGet(CONFIG.FallbackScriptURL))()
+	end
+end
+
+--// Kiểm tra key đã lưu trước đó trước khi mở UI
+local savedKey = loadSavedKey()
+local startupError = nil
+if savedKey ~= "" then
+	local ok, body = httpPostJson(CONFIG.VerifyEndpoint, {
+		key = savedKey,
+		hwid = getHWID(),
+	})
+	if ok then
+		local decodeOk, data = pcall(function()
+			return HttpService:JSONDecode(body)
+		end)
+		if decodeOk and type(data) == "table" then
+			if data.valid == true then
+				-- Key cũ còn hạn -> tự chạy script luôn, không hiện menu
+				runHubScript(data)
+				return
+			else
+				-- Key cũ hết hạn hoặc bị khóa -> xóa file và báo lên UI
+				clearSavedKey()
+				startupError = data.message or "Key đã lưu đã hết hạn! Vui lòng lấy key mới."
+			end
+		end
+	end
 end
 
 --// Xóa UI cũ nếu tồn tại
@@ -126,7 +196,6 @@ local MainCorner = Instance.new("UICorner")
 MainCorner.CornerRadius = UDim.new(0, 18)
 MainCorner.Parent = Main
 
--- Lớp tinh vân thiên hà + sao lấp lánh + sao băng động
 local GalaxyBg = Instance.new("Frame")
 GalaxyBg.Name = "GalaxyBg"
 GalaxyBg.Size = UDim2.new(1, 0, 1, 0)
@@ -144,7 +213,6 @@ NebulaGrad.Color = ColorSequence.new({
 NebulaGrad.Rotation = 35
 NebulaGrad.Parent = GalaxyBg
 
--- Các ngôi sao nhỏ tĩnh/nhấp nháy trên nền thiên hà
 local stars = {}
 for i = 1, 24 do
 	local star = Instance.new("Frame")
@@ -164,7 +232,6 @@ for i = 1, 24 do
 	table.insert(stars, { obj = star, phase = math.random() * math.pi * 2 })
 end
 
--- Hàm sinh sao băng động lướt qua nền thiên hà
 local function spawnShootingStar()
 	if not Main or not Main.Parent then return end
 
@@ -248,7 +315,7 @@ KeyBox.BackgroundTransparency = 0.15
 KeyBox.ZIndex = 6
 KeyBox.PlaceholderText = "Nhập key của bạn tại đây..."
 KeyBox.PlaceholderColor3 = Color3.fromRGB(135, 145, 175)
-KeyBox.Text = ""
+KeyBox.Text = savedKey
 KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 KeyBox.Font = Enum.Font.Gotham
 KeyBox.TextSize = 13
@@ -272,8 +339,8 @@ StatusLabel.Size = UDim2.new(1, -36, 0, 22)
 StatusLabel.Position = UDim2.new(0, 18, 0, 106)
 StatusLabel.BackgroundTransparency = 1
 StatusLabel.ZIndex = 6
-StatusLabel.Text = "Trạng thái: Chờ nhập key..."
-StatusLabel.TextColor3 = Color3.fromRGB(170, 180, 208)
+StatusLabel.Text = startupError or "Trạng thái: Chờ nhập key..."
+StatusLabel.TextColor3 = startupError and Color3.fromRGB(255, 95, 95) or Color3.fromRGB(170, 180, 208)
 StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 12
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -331,7 +398,7 @@ Footer.Size = UDim2.new(1, -36, 0, 20)
 Footer.Position = UDim2.new(0, 18, 1, -28)
 Footer.BackgroundTransparency = 1
 Footer.ZIndex = 6
-Footer.Text = "HWID Lock: 1 Key / 1 Thiết bị"
+Footer.Text = "Auto-Save Key • HWID Lock: 1 Key / 1 Thiết bị"
 Footer.TextColor3 = Color3.fromRGB(135, 145, 175)
 Footer.Font = Enum.Font.Gotham
 Footer.TextSize = 11
@@ -417,21 +484,13 @@ VerifyBtn.MouseButton1Click:Connect(function()
 	end
 
 	if data.valid == true then
-		setStatus("Key hợp lệ! Đang tải script...", Color3.fromRGB(90, 230, 130))
+		saveKey(key)
+		setStatus("Key hợp lệ! Đã lưu key & đang tải script...", Color3.fromRGB(90, 230, 130))
 		task.wait(0.6)
 		ScreenGui:Destroy()
-
-		if type(data.script) == "string" and #data.script > 0 then
-			local fn, err = loadstring(data.script)
-			if fn then
-				fn()
-			else
-				warn("Lỗi biên dịch script:", err)
-			end
-		else
-			loadstring(game:HttpGet(CONFIG.FallbackScriptURL))()
-		end
+		runHubScript(data)
 	else
+		clearSavedKey()
 		local msg = data.message or "Key không hợp lệ hoặc đã hết hạn!"
 		setStatus(msg, Color3.fromRGB(255, 95, 95))
 	end
