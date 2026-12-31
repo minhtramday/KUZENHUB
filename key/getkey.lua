@@ -16,7 +16,6 @@ local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
 
 local LocalPlayer = Players.LocalPlayer
 
---// Hàm lấy HWID an toàn trên nhiều executor
 local function getHWID()
 	local ok, hwid = pcall(function()
 		if gethwid then
@@ -30,7 +29,6 @@ local function getHWID()
 	return tostring(LocalPlayer.UserId)
 end
 
---// Hàm copy clipboard an toàn
 local function copyToClipboard(text)
 	if setclipboard then
 		setclipboard(text)
@@ -42,7 +40,6 @@ local function copyToClipboard(text)
 	return false
 end
 
---// Hàm gửi HTTP POST tương thích nhiều executor
 local function httpPostJson(url, bodyTable)
 	local req = (syn and syn.request) or http_request or request or (fluxus and fluxus.request)
 	if req then
@@ -61,101 +58,151 @@ local function httpPostJson(url, bodyTable)
 		end
 		return false, tostring(res), 0
 	end
-	return false, "Executor không hỗ trợ hàm HTTP request (request / http_request).", 0
+	return false, "Executor không hỗ trợ HTTP request.", 0
 end
 
---// Xóa UI cũ nếu đã chạy trước đó
+--// Xóa UI cũ nếu tồn tại
 local guiParent = (gethui and gethui()) or game:GetService("CoreGui")
 if guiParent:FindFirstChild("KuzenKeyUI") then
 	guiParent:FindFirstChild("KuzenKeyUI"):Destroy()
 end
 
---// Tạo giao diện
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "KuzenKeyUI"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = guiParent
 
+-- Khung viền 7 màu ngoài cùng
+local OuterFrame = Instance.new("Frame")
+OuterFrame.Name = "OuterFrame"
+OuterFrame.Size = UDim2.new(0, 396, 0, 274)
+OuterFrame.Position = UDim2.new(0.5, -198, 0.5, -137)
+OuterFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+OuterFrame.BorderSizePixel = 0
+OuterFrame.Active = true
+OuterFrame.Draggable = true
+OuterFrame.Parent = ScreenGui
+
+local OuterCorner = Instance.new("UICorner")
+OuterCorner.CornerRadius = UDim.new(0, 20)
+OuterCorner.Parent = OuterFrame
+
+local RainbowStroke = Instance.new("UIStroke")
+RainbowStroke.Thickness = 2.6
+RainbowStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+RainbowStroke.Parent = OuterFrame
+
+local RainbowSequence = ColorSequence.new({
+	ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 56, 100)),
+	ColorSequenceKeypoint.new(0.16, Color3.fromRGB(255, 152, 48)),
+	ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 232, 64)),
+	ColorSequenceKeypoint.new(0.50, Color3.fromRGB(45, 235, 148)),
+	ColorSequenceKeypoint.new(0.66, Color3.fromRGB(56, 165, 255)),
+	ColorSequenceKeypoint.new(0.83, Color3.fromRGB(162, 86, 255)),
+	ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 56, 100)),
+})
+
+local OuterRainbowGrad = Instance.new("UIGradient")
+OuterRainbowGrad.Color = RainbowSequence
+OuterRainbowGrad.Parent = OuterFrame
+
+local StrokeRainbowGrad = Instance.new("UIGradient")
+StrokeRainbowGrad.Color = RainbowSequence
+StrokeRainbowGrad.Parent = RainbowStroke
+
+-- Nền thiên hà bên trong (bo góc 18)
 local Main = Instance.new("Frame")
 Main.Name = "Main"
-Main.Size = UDim2.new(0, 390, 0, 268)
-Main.Position = UDim2.new(0.5, -195, 0.5, -134)
-Main.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
+Main.Size = UDim2.new(1, -6, 1, -6)
+Main.Position = UDim2.new(0, 3, 0, 3)
+Main.BackgroundColor3 = Color3.fromRGB(10, 12, 24)
 Main.BorderSizePixel = 0
 Main.ClipsDescendants = true
-Main.Active = true
-Main.Draggable = true
-Main.Parent = ScreenGui
+Main.ZIndex = 2
+Main.Parent = OuterFrame
 
 local MainCorner = Instance.new("UICorner")
 MainCorner.CornerRadius = UDim.new(0, 18)
 MainCorner.Parent = Main
 
--- Viền 7 màu chạy liên tục
-local MainStroke = Instance.new("UIStroke")
-MainStroke.Thickness = 2.2
-MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-MainStroke.Parent = Main
+-- Lớp tinh vân thiên hà + sao lấp lánh + sao băng động
+local GalaxyBg = Instance.new("Frame")
+GalaxyBg.Name = "GalaxyBg"
+GalaxyBg.Size = UDim2.new(1, 0, 1, 0)
+GalaxyBg.BackgroundColor3 = Color3.fromRGB(12, 14, 30)
+GalaxyBg.BorderSizePixel = 0
+GalaxyBg.ZIndex = 2
+GalaxyBg.Parent = Main
 
-local RainbowGrad = Instance.new("UIGradient")
-RainbowGrad.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0.00, Color3.fromRGB(255, 68, 102)),
-	ColorSequenceKeypoint.new(0.16, Color3.fromRGB(255, 166, 54)),
-	ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 232, 72)),
-	ColorSequenceKeypoint.new(0.50, Color3.fromRGB(56, 235, 152)),
-	ColorSequenceKeypoint.new(0.66, Color3.fromRGB(58, 168, 255)),
-	ColorSequenceKeypoint.new(0.83, Color3.fromRGB(158, 92, 255)),
-	ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 68, 102)),
+local NebulaGrad = Instance.new("UIGradient")
+NebulaGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0.00, Color3.fromRGB(18, 12, 42)),
+	ColorSequenceKeypoint.new(0.50, Color3.fromRGB(11, 22, 48)),
+	ColorSequenceKeypoint.new(1.00, Color3.fromRGB(28, 13, 46)),
 })
-RainbowGrad.Parent = MainStroke
+NebulaGrad.Rotation = 35
+NebulaGrad.Parent = GalaxyBg
 
--- Lớp sao băng lướt qua giao diện
-local MeteorLayer = Instance.new("Frame")
-MeteorLayer.Name = "MeteorLayer"
-MeteorLayer.Size = UDim2.new(1, 0, 1, 0)
-MeteorLayer.BackgroundTransparency = 1
-MeteorLayer.ZIndex = 1
-MeteorLayer.Parent = Main
+-- Các ngôi sao nhỏ tĩnh/nhấp nháy trên nền thiên hà
+local stars = {}
+for i = 1, 24 do
+	local star = Instance.new("Frame")
+	local sz = math.random(2, 3)
+	star.Size = UDim2.new(0, sz, 0, sz)
+	star.Position = UDim2.new(math.random(3, 96) / 100, 0, math.random(4, 94) / 100, 0)
+	star.BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(175, 220, 255) or Color3.fromRGB(255, 255, 255)
+	star.BackgroundTransparency = math.random(20, 75) / 100
+	star.BorderSizePixel = 0
+	star.ZIndex = 3
+	star.Parent = GalaxyBg
 
-local function spawnMeteor()
+	local sc = Instance.new("UICorner")
+	sc.CornerRadius = UDim.new(1, 0)
+	sc.Parent = star
+
+	table.insert(stars, { obj = star, phase = math.random() * math.pi * 2 })
+end
+
+-- Hàm sinh sao băng động lướt qua nền thiên hà
+local function spawnShootingStar()
 	if not Main or not Main.Parent then return end
 
-	local streak = Instance.new("Frame")
-	streak.Size = UDim2.new(0, 95, 0, 2.5)
-	local startX = math.random(-80, 260)
-	local startY = math.random(-20, 110)
-	streak.Position = UDim2.new(0, startX, 0, startY)
-	streak.Rotation = 32
-	streak.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	streak.BackgroundTransparency = 0.15
-	streak.BorderSizePixel = 0
-	streak.ZIndex = 1
-	streak.Parent = MeteorLayer
+	local meteor = Instance.new("Frame")
+	meteor.Size = UDim2.new(0, math.random(85, 130), 0, 2.5)
+	local startX = math.random(-90, 240)
+	local startY = math.random(-25, 120)
+	meteor.Position = UDim2.new(0, startX, 0, startY)
+	meteor.Rotation = 34
+	meteor.BackgroundColor3 = Color3.fromRGB(220, 242, 255)
+	meteor.BackgroundTransparency = 0.05
+	meteor.BorderSizePixel = 0
+	meteor.ZIndex = 4
+	meteor.Parent = GalaxyBg
 
-	local streakCorner = Instance.new("UICorner")
-	streakCorner.CornerRadius = UDim.new(1, 0)
-	streakCorner.Parent = streak
+	local mc = Instance.new("UICorner")
+	mc.CornerRadius = UDim.new(1, 0)
+	mc.Parent = meteor
 
-	local streakGrad = Instance.new("UIGradient")
-	streakGrad.Transparency = NumberSequence.new({
+	local mg = Instance.new("UIGradient")
+	mg.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0.0, 1.0),
-		NumberSequenceKeypoint.new(0.75, 0.2),
+		NumberSequenceKeypoint.new(0.7, 0.25),
 		NumberSequenceKeypoint.new(1.0, 0.0),
 	})
-	streakGrad.Parent = streak
+	mg.Parent = meteor
 
-	local tween = TweenService:Create(
-		streak,
-		TweenInfo.new(0.75, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	local tw = TweenService:Create(
+		meteor,
+		TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{
-			Position = UDim2.new(0, startX + 220, 0, startY + 145),
+			Position = UDim2.new(0, startX + 240, 0, startY + 160),
 			BackgroundTransparency = 1,
 		}
 	)
-	tween:Play()
-	tween.Completed:Connect(function()
-		streak:Destroy()
+	tw:Play()
+	tw.Completed:Connect(function()
+		meteor:Destroy()
 	end)
 end
 
@@ -164,9 +211,9 @@ local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -56, 0, 42)
 TitleLabel.Position = UDim2.new(0, 18, 0, 6)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.ZIndex = 3
+TitleLabel.ZIndex = 6
 TitleLabel.Text = CONFIG.Title
-TitleLabel.TextColor3 = Color3.fromRGB(244, 246, 255)
+TitleLabel.TextColor3 = Color3.fromRGB(245, 247, 255)
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 15
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -175,10 +222,10 @@ TitleLabel.Parent = Main
 local CloseBtn = Instance.new("TextButton")
 CloseBtn.Size = UDim2.new(0, 30, 0, 30)
 CloseBtn.Position = UDim2.new(1, -42, 0, 12)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(32, 36, 48)
-CloseBtn.ZIndex = 3
+CloseBtn.BackgroundColor3 = Color3.fromRGB(26, 30, 50)
+CloseBtn.ZIndex = 6
 CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(225, 228, 240)
+CloseBtn.TextColor3 = Color3.fromRGB(230, 234, 248)
 CloseBtn.Font = Enum.Font.GothamBold
 CloseBtn.TextSize = 12
 CloseBtn.BorderSizePixel = 0
@@ -196,10 +243,11 @@ end)
 local KeyBox = Instance.new("TextBox")
 KeyBox.Size = UDim2.new(1, -36, 0, 42)
 KeyBox.Position = UDim2.new(0, 18, 0, 58)
-KeyBox.BackgroundColor3 = Color3.fromRGB(27, 30, 42)
-KeyBox.ZIndex = 3
+KeyBox.BackgroundColor3 = Color3.fromRGB(20, 24, 42)
+KeyBox.BackgroundTransparency = 0.15
+KeyBox.ZIndex = 6
 KeyBox.PlaceholderText = "Nhập key của bạn tại đây..."
-KeyBox.PlaceholderColor3 = Color3.fromRGB(130, 138, 162)
+KeyBox.PlaceholderColor3 = Color3.fromRGB(135, 145, 175)
 KeyBox.Text = ""
 KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 KeyBox.Font = Enum.Font.Gotham
@@ -212,14 +260,20 @@ local KeyCorner = Instance.new("UICorner")
 KeyCorner.CornerRadius = UDim.new(0, 12)
 KeyCorner.Parent = KeyBox
 
+local KeyStroke = Instance.new("UIStroke")
+KeyStroke.Color = Color3.fromRGB(95, 110, 170)
+KeyStroke.Thickness = 1
+KeyStroke.Transparency = 0.45
+KeyStroke.Parent = KeyBox
+
 -- Nhãn trạng thái
 local StatusLabel = Instance.new("TextLabel")
 StatusLabel.Size = UDim2.new(1, -36, 0, 22)
 StatusLabel.Position = UDim2.new(0, 18, 0, 106)
 StatusLabel.BackgroundTransparency = 1
-StatusLabel.ZIndex = 3
+StatusLabel.ZIndex = 6
 StatusLabel.Text = "Trạng thái: Chờ nhập key..."
-StatusLabel.TextColor3 = Color3.fromRGB(165, 172, 196)
+StatusLabel.TextColor3 = Color3.fromRGB(170, 180, 208)
 StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 12
 StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -227,16 +281,15 @@ StatusLabel.Parent = Main
 
 local function setStatus(text, color)
 	StatusLabel.Text = text
-	StatusLabel.TextColor3 = color or Color3.fromRGB(165, 172, 196)
+	StatusLabel.TextColor3 = color or Color3.fromRGB(170, 180, 208)
 end
 
--- Hàm tạo nút bo góc
 local function makeButton(text, pos, size, bgColor)
 	local btn = Instance.new("TextButton")
 	btn.Size = size
 	btn.Position = pos
 	btn.BackgroundColor3 = bgColor
-	btn.ZIndex = 3
+	btn.ZIndex = 6
 	btn.Text = text
 	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 	btn.Font = Enum.Font.GothamBold
@@ -252,7 +305,6 @@ local function makeButton(text, pos, size, bgColor)
 	return btn
 end
 
--- Hàng 1: Xác minh
 local VerifyBtn = makeButton(
 	"XÁC MINH KEY",
 	UDim2.new(0, 18, 0, 138),
@@ -260,7 +312,6 @@ local VerifyBtn = makeButton(
 	Color3.fromRGB(56, 132, 255)
 )
 
--- Hàng 2: Lấy Key & Discord Hỗ Trợ
 local GetKeyBtn = makeButton(
 	"LẤY KEY (12H)",
 	UDim2.new(0, 18, 0, 186),
@@ -275,36 +326,44 @@ local DiscordBtn = makeButton(
 	Color3.fromRGB(106, 87, 242)
 )
 
--- Ghi chú nhỏ ở đáy
 local Footer = Instance.new("TextLabel")
 Footer.Size = UDim2.new(1, -36, 0, 20)
 Footer.Position = UDim2.new(0, 18, 1, -28)
 Footer.BackgroundTransparency = 1
-Footer.ZIndex = 3
+Footer.ZIndex = 6
 Footer.Text = "HWID Lock: 1 Key / 1 Thiết bị"
-Footer.TextColor3 = Color3.fromRGB(125, 132, 156)
+Footer.TextColor3 = Color3.fromRGB(135, 145, 175)
 Footer.Font = Enum.Font.Gotham
 Footer.TextSize = 11
 Footer.Parent = Main
 
---// Chạy animation viền 7 màu & sao băng liên tục
-local meteorAccum = 0
+--// Chuyển động 7 màu + sao băng thiên hà
+local clock = 0
+local meteorTimer = 0
 local animConn
 animConn = RunService.RenderStepped:Connect(function(dt)
 	if not ScreenGui or not ScreenGui.Parent then
 		if animConn then animConn:Disconnect() end
 		return
 	end
-	RainbowGrad.Rotation = (RainbowGrad.Rotation + dt * 110) % 360
 
-	meteorAccum += dt
-	if meteorAccum >= 1.35 then
-		meteorAccum = 0
-		spawnMeteor()
+	clock += dt
+	local rot = (clock * 125) % 360
+	OuterRainbowGrad.Rotation = rot
+	StrokeRainbowGrad.Rotation = (rot + 180) % 360
+
+	for _, item in ipairs(stars) do
+		local wave = (math.sin(clock * 3.2 + item.phase) + 1) * 0.5
+		item.obj.BackgroundTransparency = 0.2 + wave * 0.65
+	end
+
+	meteorTimer += dt
+	if meteorTimer >= 1.15 then
+		meteorTimer = 0
+		spawnShootingStar()
 	end
 end)
 
---// Sự kiện nút
 GetKeyBtn.MouseButton1Click:Connect(function()
 	if copyToClipboard(CONFIG.GetKeyURL) then
 		setStatus("Đã copy link lấy key! Dán vào trình duyệt.", Color3.fromRGB(90, 225, 140))
@@ -373,7 +432,7 @@ VerifyBtn.MouseButton1Click:Connect(function()
 			loadstring(game:HttpGet(CONFIG.FallbackScriptURL))()
 		end
 	else
-		local msg = data.message or "Key không hợp lệ, đã hết hạn hoặc sai thiết bị!"
+		local msg = data.message or "Key không hợp lệ hoặc đã hết hạn!"
 		setStatus(msg, Color3.fromRGB(255, 95, 95))
 	end
 end)
